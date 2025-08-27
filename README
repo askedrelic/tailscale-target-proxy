@@ -1,0 +1,3 @@
+# Tailscale Target Proxy
+
+A service for reverse proxying Tailscale targets for Prometheus to scrape.
