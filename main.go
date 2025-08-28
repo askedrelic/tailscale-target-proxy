@@ -3,11 +3,11 @@ package main
 import (
 	"context"
 	"flag"
-	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"tailscale.com/tsnet"
@@ -57,7 +57,13 @@ func main() {
 
 		// Build the target url
 		// <http>://<host:port></metrics>
-		url := fmt.Sprintf("%s://%s%s", format, target, metrics_path)
+		var urlBuilder strings.Builder
+		urlBuilder.Grow(len(format) + len(target) + len(metrics_path) + 3) // pre-size for "://"
+		urlBuilder.WriteString(format)
+		urlBuilder.WriteString("://")
+		urlBuilder.WriteString(target)
+		urlBuilder.WriteString(metrics_path)
+		url := urlBuilder.String()
 		resp, err := client.Get(url)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
