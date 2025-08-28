@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	_ "net/http/pprof"
 	"os"
 	"strings"
 	"time"
@@ -16,6 +17,7 @@ import (
 var (
 	addr      = flag.String("addr", "0.0.0.0:9555", "Address to listen on")
 	tsAuthKey = flag.String("ts-authkey", "", "Tailscale auth key")
+	debug     = flag.Bool("debug", true, "Enable debug mode")
 )
 
 const MAX_TIMEOUT = 10 * time.Second
@@ -97,6 +99,10 @@ func main() {
 				"duration_ms", time.Since(start).Milliseconds(),
 			)
 		}
+	}
+
+	if *debug {
+		mux.Handle("GET /debug/pprof/", http.DefaultServeMux)
 	}
 	mux.HandleFunc("GET /metrics", loggingHandler(handler))
 	mux.HandleFunc("GET /", loggingHandler(http.NotFound))
